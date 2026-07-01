@@ -411,4 +411,134 @@ public class BilouNameFinderSequenceValidatorTest {
     Assertions.assertTrue(validator.validSequence(1, inputSequence, outcomesSequence, UNIT_A));
   }
 
+  /**
+   * Untyped START, Untyped CONTINUE => Valid (both have null name types, so they match)
+   */
+  @Test
+  void testUntypedStartFollowedByUntypedContinue() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertTrue(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.CONTINUE));
+  }
+
+  /**
+   * Untyped START, Untyped LAST => Valid (both have null name types, so they match)
+   */
+  @Test
+  void testUntypedStartFollowedByUntypedLast() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertTrue(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.LAST));
+  }
+
+  /**
+   * Untyped CONTINUE, Untyped CONTINUE => Valid (both have null name types, so they match)
+   */
+  @Test
+  void testUntypedContinueFollowedByUntypedContinue() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START, BilouCodec.CONTINUE};
+    Assertions.assertTrue(validator.validSequence(2, inputSequence, outcomesSequence, BilouCodec.CONTINUE));
+  }
+
+  /**
+   * Untyped CONTINUE, Untyped LAST => Valid (both have null name types, so they match)
+   */
+  @Test
+  void testUntypedContinueFollowedByUntypedLast() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START, BilouCodec.CONTINUE};
+    Assertions.assertTrue(validator.validSequence(2, inputSequence, outcomesSequence, BilouCodec.LAST));
+  }
+
+  /**
+   * Typed START, Untyped CONTINUE => Invalid (previous has type, current has no type)
+   */
+  @Test
+  void testTypedStartFollowedByUntypedContinue() {
+    String[] inputSequence = new String[] {"TypeA", "something", "something"};
+    String[] outcomesSequence = new String[] {START_A};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.CONTINUE));
+  }
+
+  /**
+   * Typed START, Untyped LAST => Invalid (previous has type, current has no type)
+   */
+  @Test
+  void testTypedStartFollowedByUntypedLast() {
+    String[] inputSequence = new String[] {"TypeA", "something", "something"};
+    String[] outcomesSequence = new String[] {START_A};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.LAST));
+  }
+
+  /**
+   * Untyped START, Typed CONTINUE => Invalid (previous has no type, current has type)
+   */
+  @Test
+  void testUntypedStartFollowedByTypedContinue() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, CONTINUE_A));
+  }
+
+  /**
+   * Untyped START, Typed LAST => Invalid (previous has no type, current has type)
+   */
+  @Test
+  void testUntypedStartFollowedByTypedLast() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, LAST_A));
+  }
+
+  /**
+   * Untyped LAST, Untyped CONTINUE => Invalid (LAST followed by CONTINUE is always invalid)
+   */
+  @Test
+  void testUntypedLastFollowedByUntypedContinue() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START, BilouCodec.LAST};
+    Assertions.assertFalse(validator.validSequence(2, inputSequence, outcomesSequence, BilouCodec.CONTINUE));
+  }
+
+  /**
+   * Untyped LAST, Untyped LAST => Invalid (LAST followed by LAST is always invalid)
+   */
+  @Test
+  void testUntypedLastFollowedByUntypedLast() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START, BilouCodec.LAST};
+    Assertions.assertFalse(validator.validSequence(2, inputSequence, outcomesSequence, BilouCodec.LAST));
+  }
+
+  /**
+   * Untyped START, Untyped START => Invalid (START followed by START is always invalid)
+   */
+  @Test
+  void testUntypedStartFollowedByUntypedStart() {
+    String[] inputSequence = new String[] {"TypeA", "TypeA", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.START));
+  }
+
+  /**
+   * Untyped START, Untyped OTHER => Invalid (START followed by OTHER is always invalid)
+   */
+  @Test
+  void testUntypedStartFollowedByUntypedOther() {
+    String[] inputSequence = new String[] {"TypeA", "something", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.OTHER));
+  }
+
+  /**
+   * Untyped START, Untyped UNIT => Invalid (START followed by UNIT is always invalid)
+   */
+  @Test
+  void testUntypedStartFollowedByUntypedUnit() {
+    String[] inputSequence = new String[] {"TypeA", "AnyType", "something"};
+    String[] outcomesSequence = new String[] {BilouCodec.START};
+    Assertions.assertFalse(validator.validSequence(1, inputSequence, outcomesSequence, BilouCodec.UNIT));
+  }
+
 }
